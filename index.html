@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoNet Tutor: a Hausa tutor on any basic phone</title>
+<meta name="description" content="NoNet Tutor teaches out-of-school children in northern Nigeria by SMS and voice, on the basic phones their families already own. No internet, no app.">
+<style>
+  :root{
+    --blue:#1893f8; --orange:#fd9d24; --lime:#b8ed37; --red:#e5243b;
+    --ink:#1f2a36; --muted:#5b6673; --bg:#ffffff; --soft:#f3f7fb;
+    --radius:18px; --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:17px}
+  a{color:var(--blue)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+  header.hero{background:var(--blue);color:#fff;padding:56px 0 64px}
+  .hero .tag{display:inline-block;background:var(--orange);color:#000;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:18px 0 14px;letter-spacing:-.01em}
+  .hero p.lead{font-size:clamp(18px,2.4vw,22px);max-width:640px;margin:0 0 26px;opacity:.95}
+  .hero .ko{font-size:16px;opacity:.85;margin-top:-14px;margin-bottom:26px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none}
+  .btn.primary{background:#fff;color:var(--blue)}
+  .btn.ghost{border:2px solid #fff;color:#fff}
+  .sdgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+  .sdgs span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 10px;border-radius:8px;font-size:14px;font-weight:600}
+  section{padding:56px 0}
+  section.alt{background:var(--soft)}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+  h2{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 18px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:#fff;border-radius:var(--radius);padding:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 20px rgba(31,42,54,.06)}
+  .stat .n{font-size:44px;font-weight:800;line-height:1;margin-bottom:8px}
+  .stat .l{color:var(--muted)}
+  .stat.b .n{color:var(--blue)} .stat.r .n{color:var(--red)} .stat.o .n{color:#c86f00}
+  .src{font-size:13px;color:var(--muted);margin-top:14px}
+  .musa{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+  @media (max-width:760px){.musa{grid-template-columns:1fr}}
+  .musa ul{margin:0;padding-left:20px}
+  .musa li{margin:6px 0}
+  .need{background:var(--orange);color:#000;font-weight:700;border-radius:var(--radius);padding:18px 20px;margin-top:16px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  /* Phone mock */
+  .phone{width:300px;max-width:100%;margin:0 auto;background:var(--ink);border-radius:36px;padding:14px}
+  .screen{background:#fff;border-radius:24px;padding:14px 12px 18px;min-height:470px}
+  .screen .top{text-align:center;font-weight:700;font-size:14px;border-bottom:1px solid #e6e9ee;padding-bottom:8px;margin-bottom:10px}
+  .msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0;font-size:14px;line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+  .msg.show{opacity:1;transform:none}
+  .msg.in{background:#e9edf2;border-bottom-left-radius:4px}
+  .msg.out{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px;font-weight:700;text-align:center;min-width:44px}
+  .replay{display:block;margin:12px auto 0;background:none;border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:4px 0 14px 48px}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#000;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps b{display:block}
+  /* Market rings */
+  .rings{display:flex;flex-direction:column;gap:10px}
+  .ring{border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .ring .k{font-weight:800;font-size:22px}
+  .ring.tam{background:var(--lime)} .ring.sam{background:var(--red);color:#fff;margin:0 18px} .ring.som{background:var(--ink);color:#fff;margin:0 36px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e6e9ee}
+  th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.total td{font-weight:800;border-top:2px solid var(--ink)}
+  .bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+  .bar div{height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .pill{display:block;width:fit-content;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:10px}
+  .ask{background:var(--ink);color:#fff}
+  .ask h2{color:#fff}
+  .ask .card{background:#26333f;color:#fff;box-shadow:none}
+  .ask .big{font-size:52px;font-weight:800;color:var(--lime);line-height:1}
+  .ask .eyebrow{color:var(--lime)}
+  footer{padding:30px 0 40px;font-size:14px;color:var(--muted)}
+  footer ul{padding-left:18px;margin:8px 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Babson Global Student Challenge · Woosong University</span>
+    <h1>NoNet Tutor</h1>
+    <p class="lead">A patient tutor in Hausa, by voice and SMS, on the basic phone a family already owns. No internet. No app. No reading needed to start.</p>
+    <p class="ko">인터넷 없이, 모국어로 배우는 AI 튜터</p>
+    <div class="btns">
+      <a class="btn primary" href="#ask">Our ask: $5,000 seed</a>
+      <a class="btn ghost" href="#demo">See the SMS demo</a>
+    </div>
+    <div class="sdgs"><span>SDG 4 Quality education</span><span>SDG 8 Decent work</span><span>SDG 10 Reduced inequalities</span><span>SDG 17 Partnerships</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>Nigeria's out-of-school children can't be reached through the internet. They can be reached by phone.</h2>
+    <div class="grid g3">
+      <div class="card stat r"><div class="n">10.2M</div><div class="l">children out of school in Nigeria, the most of any country (UNICEF; about 18M on wider age ranges)</div></div>
+      <div class="card stat o"><div class="n">1.5M</div><div class="l">of them in Kano, Jigawa and Katsina, our first three states</div></div>
+      <div class="card stat b"><div class="n">81%</div><div class="l">of rural Nigerian households own a mobile phone (95% in cities)</div></div>
+    </div>
+    <p class="src">Sources: UNICEF Nigeria (2025); NBS/UNICEF Nigeria MICS 2021. The 81% is the national rural figure; the north-west may be lower.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Who we built it for</p>
+    <h2>Meet Musa, 11, rural Katsina</h2>
+    <div class="musa">
+      <div class="card">
+        <ul>
+          <li>Left school in Primary 2; reads below a Grade 2 level</li>
+          <li>Speaks Hausa at home; his school books were in English</li>
+          <li>Herds goats with his father every morning</li>
+          <li>No school close enough, and no one to help with homework</li>
+          <li>Gets about 15 minutes on his father's 2G phone after evening prayers</li>
+        </ul>
+        <div class="need">What he needs: a patient tutor, in Hausa, on the phone his family already owns.</div>
+        <p class="note">Musa is a composite based on real cases reported by UNICEF Nigeria. He is not a real child, and this is not his photo or name.</p>
+      </div>
+      <div class="card">
+        <p class="pill">How Musa's first week works</p>
+        <ol class="steps">
+          <li><b>Enroll</b>His father texts JOIN with an NGO field agent.</li>
+          <li><b>Learn</b>5 minutes a day: a voice story first, then SMS.</li>
+          <li><b>Practice</b>AI marks his answers; a human tutor calls once a week.</li>
+          <li><b>Prove</b>A weekly SMS report goes to his family and the NGO.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="eyebrow">Demo</p>
+    <h2>Musa's lesson by SMS</h2>
+    <div class="grid g2" style="align-items:center">
+      <div>
+        <div class="phone" aria-label="Mock-up of an SMS lesson on a basic phone">
+          <div class="screen" id="screen">
+            <div class="top">NoNet · 3456</div>
+          </div>
+        </div>
+        <button class="replay" id="replay" type="button">Replay lesson</button>
+      </div>
+      <div class="card">
+        <ol class="steps">
+          <li><b>Voice story first</b>No reading needed to start.</li>
+          <li><b>Answers with one letter</b>Works on any keypad phone.</li>
+          <li><b>AI marks it and gives a hint</b>Lessons are written and checked by tutors.</li>
+          <li><b>Builds up to real words</b>From A/B/C answers to spelling words back.</li>
+          <li><b>A human tutor calls every week</b>Five minutes, in Hausa.</li>
+        </ol>
+        <p><b>About 6 messages and 5 minutes a lesson. Free to Musa's family:</b> the telco covers the SMS and calls.</p>
+        <p class="note">Prototype mock-up. Messages are shown in English here; real lessons are in Hausa. The tutor's name and the short code are examples.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Market</p>
+    <h2>Start narrow, grow wide</h2>
+    <div class="grid g2">
+      <div class="rings">
+        <div class="ring tam"><span class="k">TAM ≈ $153M</span><span>10.2M out-of-school children × $15</span></div>
+        <div class="ring sam"><span class="k">SAM ≈ $18M</span><span>1.5M in 3 states × 81% with a phone ≈ 1.2M × $15</span></div>
+        <div class="ring som"><span class="k">SOM ≈ $225K</span><span>15,000 Year-3 learners × $15</span></div>
+      </div>
+      <div class="card">
+        <p class="pill">Growth path</p>
+        <ol class="steps">
+          <li><b>Katsina pilot</b></li>
+          <li><b>Kano + Jigawa</b>state contracts</li>
+          <li><b>Niger</b>same Hausa lessons</li>
+          <li><b>New languages</b>as African-language AI improves</li>
+        </ol>
+        <p class="pill">Trends in our favour</p>
+        <ul style="margin:0;padding-left:18px">
+          <li>HOPE-EDU: $552M for foundational learning in Nigeria (World Bank/GPE, 2026)</li>
+          <li>Airtel Africa and UNICEF already zero-rate 64 learning platforms</li>
+          <li>Small offline AI language models now cover Hausa (e.g. InkubaLM)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Business model</p>
+    <h2>Free for learners. Paid by partners.</h2>
+    <div class="grid g2">
+      <div class="card">
+        <p class="pill">What one learner costs per year</p>
+        <div class="bar" aria-hidden="true">
+          <div style="width:47.1%;background:var(--blue)"></div>
+          <div style="width:20.9%;background:var(--lime)"></div>
+          <div style="width:26.2%;background:var(--orange)"></div>
+          <div style="width:5.8%;background:var(--red)"></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>SMS $8.10</span><span><i style="background:var(--lime)"></i>Calls $3.60</span><span><i style="background:var(--orange)"></i>Tutor $4.50</span><span><i style="background:var(--red)"></i>AI $1</span></div>
+        <table style="margin-top:14px">
+          <tr><td>Total cost per learner</td><td class="num">$17.20</td></tr>
+          <tr><td>Telco covers SMS + calls (in-kind airtime)</td><td class="num">−$11.70</td></tr>
+          <tr><td>We pay</td><td class="num">$5.50</td></tr>
+          <tr><td>NGO / government pays</td><td class="num">$15.00</td></tr>
+          <tr class="total"><td>Margin per learner</td><td class="num">$9.50</td></tr>
+        </table>
+        <p class="note">For comparison, phone tutoring in Botswana cost about $12 per learner.</p>
+      </div>
+      <div class="card">
+        <p class="pill">Illustrative projections</p>
+        <table>
+          <tr><th></th><th class="num">Year 1</th><th class="num">Year 2</th><th class="num">Year 3</th></tr>
+          <tr><td>Learners</td><td class="num">1,000</td><td class="num">5,000</td><td class="num">15,000</td></tr>
+          <tr><td>Cash revenue</td><td class="num">$55K</td><td class="num">$126K</td><td class="num">$281K</td></tr>
+          <tr><td>Telco airtime (in-kind)</td><td class="num">$11.7K</td><td class="num">$58.5K</td><td class="num">$175.5K</td></tr>
+          <tr><td>Fixed costs</td><td class="num">$45K</td><td class="num">$90K</td><td class="num">$150K</td></tr>
+          <tr><td>Paid local tutors</td><td class="num">10</td><td class="num">50</td><td class="num">150</td></tr>
+        </table>
+        <p style="margin-top:14px"><b>Year 3 cash:</b> NGO contracts $180K + government $45K + grants $50K + add-ons $6K (family premium and sponsored lesson packs).</p>
+        <p><b>Break-even without grants:</b> about 16,000 learners, in Year 4 ($150K fixed ÷ $9.50 margin).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Impact</p>
+    <h2>From one text to a different future</h2>
+    <div class="grid g3">
+      <div class="card"><p class="pill">Social · SDG 4.1</p><b>Target:</b> 50% of learners move up one reading level within 6 months. This is the target we will test in the pilot, not a result yet.</div>
+      <div class="card"><p class="pill">Economic · SDG 8.6</p><b>150 paid local tutors</b> by Year 3, earning $67.5K a year in their own communities (150 × $450).</div>
+      <div class="card"><p class="pill">Environmental</p><b>0 new devices.</b> Runs on the phones families already own, with no hardware to make, ship or throw away.</div>
+    </div>
+    <p class="src">Also SDG 10.2 (offline, rural learners included) and SDG 17 (NGO, telco and state partnerships).</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Validation</p>
+    <h2>Existing evidence, and our plan to test it</h2>
+    <div class="grid g3">
+      <div class="card stat b"><div class="n">+0.12 SD</div><div class="l">learning gain from phone calls + SMS in Botswana (Angrist et al.)</div></div>
+      <div class="card stat b"><div class="n">+0.37 SD</div><div class="l">maths gain from an AI tutor in Ghana (Rori; preliminary)</div></div>
+      <div class="card stat b"><div class="n">10M+</div><div class="l">learners reached by SMS with Eneza Education in Kenya</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <p class="pill">Our plan</p>
+        <p>We pivoted from an earlier idea, GreenPrint, to NoNet Tutor, so our own research starts now.</p>
+        <ul style="margin:0;padding-left:18px">
+          <li><b>December:</b> 20+ interviews with families, NGOs and tutors</li>
+          <li><b>January:</b> 3 case studies</li>
+          <li><b>February:</b> 2-week SMS test in Nigeria</li>
+          <li><b>Go if:</b> 60% or more reply on 3+ days a week, and 1 NGO and 1 telco agree to pay or subsidise</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="pill">Plan B</p>
+        <ul style="margin:0;padding-left:18px">
+          <li>No phone at home → learning circles on a shared phone</li>
+          <li>Hausa AI too weak → tutors write the lessons</li>
+          <li>No telco partner → 60 SMS a month, NGO pays $18; $4.85 margin; break-even at about 31,000 learners</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ask" id="ask">
+  <div class="wrap">
+    <p class="eyebrow">Our ask</p>
+    <h2>The phone is already there. Let's put the teacher in it.</h2>
+    <div class="grid g3">
+      <div class="card"><div class="big">$5,000</div><p>Seed funding for the SMS test and a 30-learner pilot in Katsina.</p></div>
+      <div class="card"><b>Introductions</b><p>An NGO working in Katsina, and a telco in Nigeria.</p></div>
+      <div class="card"><b>Mentors</b><p>Child safeguarding and SMS platforms.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="pill" style="background:#33414e;color:#cfd6dd">Where the $5,000 goes</p>
+      <div class="bar" aria-hidden="true">
+        <div style="width:48%;background:var(--orange)"></div>
+        <div style="width:12%;background:var(--red)"></div>
+        <div style="width:8%;background:var(--lime)"></div>
+        <div style="width:12%;background:var(--blue)"></div>
+        <div style="width:12%;background:#8a97a6"></div>
+        <div style="width:8%;background:#fff"></div>
+      </div>
+      <div class="legend" style="color:#cfd6dd">
+        <span><i style="background:var(--orange)"></i>Hausa lessons $2,400 (60 × $40)</span>
+        <span><i style="background:var(--red)"></i>Tutors $600</span>
+        <span><i style="background:var(--lime)"></i>Airtime $400</span>
+        <span><i style="background:var(--blue)"></i>Platform $600</span>
+        <span><i style="background:#8a97a6"></i>Safeguarding / NGO partner $600</span>
+        <span><i style="background:#fff"></i>Buffer $400</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <b>Get in touch</b>
+      <p style="margin:6px 0 0">Email: <a href="mailto:enaomi7154@gmail.com" style="color:var(--lime)">enaomi7154@gmail.com</a> <span style="opacity:.7">enaomi7154@gmail.com</span></p>
+      <p style="margin:6px 0 0">Email: <a href="mailto:deziremaatkabylova@gmail.com" style="color:var(--lime)">deziremaatkabylova@gmail.com</a> <span style="opacity:.7">deziremaatkabylova@gmail.com</span></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>The team:</b> Hyunjung (Korea) · Naomi (Ethiopia) · Dezire (Kyrgyzstan) ·Sahaj (India) , Woosong University, Daejeon.</p>
+    <p>NoNet Tutor is a student business concept, not a registered company. All projections are illustrative. Musa is a composite character, and the SMS demo is a mock-up.</p>
+    <p><b>Sources</b></p>
+    <ul>
+      <li>UNICEF Nigeria (2025); NBS/UNICEF Nigeria MICS 2021; UNICEF Nigeria KARI (2025)</li>
+      <li>UNESCO GEM / UIS (2025); World Bank Learning Poverty (2022); ITU Facts and Figures (2025)</li>
+      <li>Angrist et al. (2020, 2023), phone tutoring in Botswana; Rori (arXiv, preliminary); Eneza Education; M-Shule</li>
+      <li>Airtel Africa and UNICEF (64 zero-rated platforms); HOPE-EDU (World Bank/GPE, 2026); InkubaLM</li>
+      <li>Africa's Talking and sent.dm, SMS prices</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  var msgs = [
+    ["in","Sannu Musa! Today's story: The goat and the rain. Reply 1 for your story call."],
+    ["out","1"],
+    ["in","Where did the goat hide? A) tree B) house C) river"],
+    ["out","A"],
+    ["in","Close! It ran into the house. Now text this word back: GOAT"],
+    ["out","GOAT"],
+    ["in","Correct! 3 in a row. Tutor Amina will call you on Saturday."]
+  ];
+  var screen = document.getElementById('screen');
+  var timers = [];
+  function play(){
+    timers.forEach(clearTimeout); timers = [];
+    screen.querySelectorAll('.msg').forEach(function(m){ m.remove(); });
+    msgs.forEach(function(m, i){
+      var d = document.createElement('div');
+      d.className = 'msg ' + m[0];
+      d.textContent = m[1];
+      screen.appendChild(d);
+      timers.push(setTimeout(function(){ d.classList.add('show'); }, 400 + i * 1100));
+    });
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  play();
+</script>
+</body>
+</html>
